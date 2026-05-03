@@ -17,7 +17,9 @@ const bootstrap = (app: Application) => {
     app.use('/auth', authRouter);
     app.use('/user', userRouter);
     app.use('/post', postRouter);
-
+    app.get('/post/:postId', async (req, res) => {
+        res.redirect(`/post/${req.params.postId}`);
+});
     app.use((req, res) => {
         res.status(404).json({ message: "Route Not Found" });
     });

@@ -14,8 +14,42 @@ router.post("/", authGuard, async (req: Request, res: Response) => {
 });
 
 router.get("/", async (req: Request, res: Response) => {
-    const posts = await postService.getAllPosts();
-    res.status(200).json(posts);
+    try {
+        const posts = await postService.getAllPosts();
+        res.status(200).json(posts);
+    } catch (err: any) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+router.get("/:postId", async (req: Request, res: Response) => {
+    try {
+        const { postId } = req.params as { postId: string };
+        const post = await postService.getPostById(postId);
+        res.status(200).json(post);
+    } catch (err: any) {
+        res.status(404).json({ message: err.message });
+    }
+});
+
+router.patch("/:postId", authGuard, async (req: Request, res: Response) => {
+    try {
+        const { postId } = req.params as { postId: string };
+        const post = await postService.updatePost(postId, (req as any).user.id, req.body);
+        res.status(200).json({ message: "Post Updated", post });
+    } catch (err: any) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+router.delete("/:postId", authGuard, async (req: Request, res: Response) => {
+    try {
+        const { postId } = req.params as { postId: string };
+        const result = await postService.softDeletePost(postId, (req as any).user.id);
+        res.status(200).json({ message: "Post Deleted" });
+    } catch (err: any) {
+        res.status(400).json({ message: err.message });
+    }
 });
 
 export default router;
